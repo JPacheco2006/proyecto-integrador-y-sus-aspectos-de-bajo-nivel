@@ -1,0 +1,65 @@
+ESTACION TERRENA CANSAT - CONTROL REAL DEL SERVO
+================================================
+
+CONTENIDO
+  Estacion_Terrena.html          Panel web con telemetria y botones de servo
+  Iniciar_Estacion_Terrena.bat   Lanzador del servidor local
+
+COMO EJECUTAR
+  1. Extrae el ZIP o abre la carpeta Estacion_Terrena_CANSAT.
+  2. Doble clic en Iniciar_Estacion_Terrena.bat.
+  3. Se abre una ventana negra con el servidor y Chrome/Edge en:
+       http://localhost:8000/Estacion_Terrena.html
+  4. Usa Chrome o Edge de escritorio (Web Serial).
+  5. Cierra el Monitor Serie de Arduino antes de conectar.
+  6. Conecta la Heltec B por USB.
+  7. En la pagina pulsa CONECTAR USB y elige el puerto COM de la Heltec B.
+  8. Pulsa ABRIR 60 para enviar la orden por LoRa a la Heltec A.
+
+COMPORTAMIENTO
+  - El servo de la Heltec A arranca siempre en 180° (CERRAR).
+  - ABRIR 60 envia "SERVO:60" por USB a la Heltec B, y esta lo reenvia por LoRa.
+  - CERRAR 180 envia "SERVO:180".
+  - El angulo real se confirma en la telemetria DATA recibida por USB.
+
+CONFIGURACION DE VUELO
+  - Al encender, A calibra su altura actual como BASE 0 y deja el servo
+    en 180. No dispara por altura hasta recibir una configuracion.
+  - En el panel "Configuracion de vuelo" escribe:
+      Altura objetivo sobre el piso (ej. 297.0 m)
+      Margen de armado (ej. 25.0 m)
+    y pulsa ENVIAR A A.
+  - B reenvia "CFG:<objetivo>,<margen>" por LoRa y A responde CFGOK.
+  - Al subir, A ignora el paso por el objetivo. Solo se ARMA cuando
+    supera objetivo + margen (ej. 297 + 25 = 322 m sobre la base).
+  - Estando armado, al BAJAR hasta el objetivo, gira el servo a 60.
+  - Si el dron no alcanza la altura de armado, NO dispara.
+  - La configuracion se guarda en la flash de A y se recupera al encender.
+  - La pagina muestra eventos: CONFIG, DESPEGUE, ARMADO, DESCENSO y
+    DESPLIEGUE con hora y altura.
+
+IMPORTANTE
+  - No abras el HTML con doble clic (file://). Web Serial necesita
+    localhost o HTTPS. Usa el .bat o el servidor manual.
+  - La Heltec B debe tener grabado ESTACION_B_SERVO_CMD.ino.
+  - La Heltec A debe tener grabado CANSAT_A_SERVO_180.ino.
+  - Ambas con SF10, BW 125 kHz, CR 4/5, CRC activado y misma frecuencia.
+
+SI EL PUERTO 8000 ESTA OCUPADO
+  Cambia 8000 por otro numero en el .bat y en la URL del navegador.
+
+RESPUESTA RAPIDA
+  - A lee el BMP280 cada 50 ms (antes 500 ms) con standby minimo.
+  - Telemetria cada 1000 ms (antes 2000 ms) para no saturar SF10.
+  - Al desplegar, A envia un evento EVT y la pagina reacciona al instante,
+    sin esperar la siguiente telemetria.
+  - No dibuja OLED dentro de la rutina de despliegue para no perder tiempo.
+
+DETENER
+  Cierra la ventana negra titulada "Servidor Estacion Terrena".
+
+MANUAL SIN EL .BAT
+  Abre una terminal en esta carpeta y ejecuta:
+    python -m http.server 8000
+  Luego abre:
+    http://localhost:8000/Estacion_Terrena.html

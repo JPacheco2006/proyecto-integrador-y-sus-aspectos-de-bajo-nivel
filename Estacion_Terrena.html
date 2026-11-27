@@ -1,0 +1,1165 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estación Terrena · CanSat A</title>
+<style>
+:root{
+  --bg:#0a111d;
+  --bg2:#0d1726;
+  --panel:#111c2e;
+  --panel2:#0e1929;
+  --line:#1d2c42;
+  --line2:#273a55;
+  --fg:#dbe6f5;
+  --muted:#8497b1;
+  --dim:#5f7592;
+  --ok:#39d3ac;
+  --info:#4da3ff;
+  --warn:#eda45f;
+  --bad:#ee6070;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--fg);
+  font:13px/1.45 "Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh;display:grid;grid-template-columns:214px minmax(0,1fr)}
+
+/* ---------- cabecera ---------- */
+header{
+  grid-column:1/-1;
+  height:62px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px;
+  background:#0b1524;
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{
+  width:26px;height:26px;border:1px solid var(--line2);
+  display:grid;place-items:center;color:var(--ok);
+}
+.mark svg{width:15px;height:15px}
+.brand h1{font-size:14px;font-weight:650;letter-spacing:.12em;margin:0;text-transform:uppercase}
+.brand span{display:block;font-size:10px;color:var(--dim);letter-spacing:.14em;margin-top:2px;text-transform:uppercase}
+.head-right{display:flex;align-items:center;gap:22px;font-size:11px;color:var(--muted)}
+.head-right .clock{font-family:var(--mono);color:var(--fg);letter-spacing:.04em}
+.dot{width:7px;height:7px;border-radius:50%;background:#52657f;display:inline-block;margin-right:8px;vertical-align:1px}
+.dot.live{background:var(--ok);box-shadow:0 0 0 3px rgba(57,211,172,.12)}
+.tag{border:1px solid var(--line2);padding:3px 8px;color:var(--dim);letter-spacing:.1em;font-size:9px;text-transform:uppercase}
+
+/* ---------- rail ---------- */
+aside{
+  border-right:1px solid var(--line);
+  background:var(--bg2);
+  padding:18px 10px 14px;
+  display:flex;flex-direction:column;
+}
+nav{display:flex;flex-direction:column;gap:3px}
+nav button{
+  display:flex;align-items:center;gap:11px;
+  width:100%;text-align:left;
+  border:1px solid transparent;background:transparent;color:var(--muted);
+  padding:10px 11px;border-radius:2px;
+  font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+}
+nav button svg{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:1.5}
+nav button:hover{color:var(--fg);background:#122035}
+nav button.active{color:var(--fg);border-color:var(--line2);background:var(--panel)}
+nav button.active svg{color:var(--ok)}
+.rail-foot{margin-top:auto;padding:12px 11px;border-top:1px solid var(--line);color:var(--dim);font-size:10px;letter-spacing:.1em;line-height:1.7}
+.rail-foot b{color:var(--muted);font-weight:600}
+
+/* ---------- área principal ---------- */
+main{
+  min-width:0;padding:18px 20px 26px;
+  background-image:linear-gradient(rgba(255,255,255,.012) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.012) 1px,transparent 1px);
+  background-size:32px 32px;
+}
+.toolbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.btn{
+  border:1px solid var(--line2);background:var(--panel);
+  color:var(--muted);padding:10px 8px;border-radius:2px;
+  font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  transition:background .12s,color .12s,border-color .12s;
+}
+.btn:hover{color:var(--fg);border-color:#39527a;background:#16253b}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.primary{color:var(--ok);border-color:rgba(57,211,172,.45)}
+.btn.primary:hover{background:rgba(57,211,172,.09)}
+.btn.danger{color:var(--bad);border-color:rgba(238,96,112,.35)}
+.btn.ghost{background:transparent}
+.btn .k{color:var(--dim);margin-right:6px}
+
+.banner{
+  border:1px solid var(--line);border-left:2px solid var(--info);
+  background:var(--panel2);padding:9px 12px;color:var(--muted);
+  font-size:11px;margin-bottom:14px;min-height:34px;
+}
+.banner strong{color:var(--fg);font-weight:600}
+.banner.deploy{border-left-color:var(--ok);color:var(--ok)}
+
+.card{border:1px solid var(--line);background:var(--panel);min-width:0}
+.card>h2{
+  margin:0;padding:10px 13px;border-bottom:1px solid var(--line);
+  font-size:10px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.card>h2 em{font-style:normal;color:var(--dim);font-family:var(--mono);letter-spacing:.04em;font-size:10px}
+.card-body{padding:13px}
+
+.control{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.control .state{font-family:var(--mono);font-size:12px;color:var(--fg)}
+.control .state i{font-style:normal;color:var(--ok)}
+.seg{display:flex;border:1px solid var(--line2)}
+.seg button{
+  border:0;background:transparent;color:var(--muted);
+  padding:9px 16px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+}
+.seg button+button{border-left:1px solid var(--line2)}
+.seg button:hover{color:var(--fg);background:#16253b}
+.seg button.on{color:#07131f;background:var(--ok);font-weight:700}
+.hint{color:var(--dim);font-size:10.5px;max-width:430px}
+
+.grid-main{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(300px,1fr);gap:14px}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+/* ---------- métricas ---------- */
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.metric{padding:12px 13px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);min-width:0}
+.metric:nth-child(3n){border-right:0}
+.metric:last-child,.metric:nth-last-child(2){border-bottom:0}
+.metric label{display:block;font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.metric .value{font-family:var(--mono);font-size:20px;line-height:1;color:var(--fg)}
+.metric .unit{font-family:var(--mono);font-size:10px;color:var(--dim);margin-left:4px}
+.metric.accent .value{color:var(--ok)}
+.metric.alert .value{color:var(--warn)}
+.metric small{display:block;color:var(--dim);font-size:10px;margin-top:5px}
+
+/* ---------- gráficas ---------- */
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line)}
+.chart-card{background:var(--panel2);padding:10px 11px 6px;min-width:0}
+.chart-name{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.chart-name span{margin-right:6px}
+canvas{display:block;width:100%;height:76px}
+
+/* ---------- misión ---------- */
+.status-line{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}
+.status-line:last-child{border-bottom:0}
+.status-line b{font-weight:600;font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.good{color:var(--ok)}.bad{color:var(--bad)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:11px;margin-top:10px}
+.kv span{color:var(--dim)}
+.kv strong{font-family:var(--mono);font-weight:500;text-align:right;color:var(--fg)}
+pre.frame{
+  margin:0;font-family:var(--mono);font-size:10.5px;color:var(--muted);
+  white-space:pre-wrap;word-break:break-all;line-height:1.6;
+}
+.mini-table{width:100%;border-collapse:collapse;font-size:10.5px}
+.mini-table td{padding:6px 4px;border-bottom:1px solid var(--line);color:var(--muted)}
+.mini-table td:last-child{text-align:right;font-family:var(--mono);color:var(--fg)}
+.mini-table tr:last-child td{border-bottom:0}
+.empty{color:var(--dim);text-align:center!important;font-style:italic;padding:18px 0!important}
+.event-log{max-height:250px;overflow:auto;font-family:var(--mono);font-size:10.5px;display:flex;flex-direction:column;gap:6px}
+.event-row{display:grid;grid-template-columns:52px 82px 1fr;gap:7px;padding:5px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.event-row:last-child{border-bottom:0}
+.event-row .hora{color:var(--dim)}
+.event-row .tipo{color:var(--info);font-weight:600}
+.event-row .detalle{color:var(--muted);text-align:right}
+.event-row.deploy .tipo{color:var(--ok)}
+.event-row.warn .tipo{color:var(--warn)}
+
+/* ---------- datos ---------- */
+.table-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:11px 13px;border-bottom:1px solid var(--line)}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.field input,.field select{
+  background:var(--bg2);border:1px solid var(--line2);color:var(--fg);
+  padding:7px 9px;border-radius:2px;font-size:11px;outline:none;
+}
+.field input:focus,.field select:focus{border-color:var(--info)}
+.field input[type=search]{min-width:210px}
+.table-tools .spacer{flex:1}
+.table-wrap{overflow:auto;max-height:62vh}
+table.data{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap}
+table.data th{
+  position:sticky;top:0;background:#16243a;color:var(--muted);
+  font-size:9px;letter-spacing:.1em;text-transform:uppercase;text-align:left;
+  padding:9px 10px;border-bottom:1px solid var(--line2);cursor:pointer;user-select:none;
+}
+table.data th:hover{color:var(--fg)}
+table.data th.sorted{color:var(--ok)}
+table.data td{padding:7px 10px;border-bottom:1px solid var(--line);color:var(--muted);font-family:var(--mono)}
+table.data td.txt{font-family:inherit}
+table.data tbody tr:hover{background:#142238}
+table.data tbody tr:nth-child(even){background:rgba(255,255,255,.012)}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;border-top:1px solid var(--line);font-size:11px;color:var(--dim)}
+.pager .pages{display:flex;align-items:center;gap:8px}
+.pager button{
+  background:var(--panel2);border:1px solid var(--line2);color:var(--muted);
+  padding:5px 12px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+}
+.pager button:disabled{opacity:.35;cursor:not-allowed}
+
+/* ---------- configuración ---------- */
+.settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:14px}
+.settings label{display:flex;flex-direction:column;gap:6px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.settings select,.settings input{background:var(--bg2);border:1px solid var(--line2);color:var(--fg);padding:8px 9px}
+.note{grid-column:1/-1;border-left:2px solid var(--warn);background:rgba(237,164,95,.05);padding:10px 12px;color:var(--muted);font-size:11px}
+.note code{font-family:var(--mono);color:var(--fg);background:#0a1220;padding:1px 5px}
+.settings .wide{grid-column:1/-1}
+.footer-msg{color:var(--dim);font-size:10.5px;margin-top:14px;letter-spacing:.02em}
+
+[hidden]{display:none!important}
+@media(max-width:1100px){
+  .app{grid-template-columns:1fr}
+  aside{display:none}
+  .grid-main{grid-template-columns:1fr}
+  .toolbar{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 18h16M7 18V9l5-4 5 4v9M10 18v-5h4v5"/></svg></div>
+      <div><h1>Estación Terrena</h1><span>CanSat A · enlace LoRa SF10</span></div>
+    </div>
+    <div class="head-right">
+      <span><i id="connDot" class="dot"></i><span id="connLabel">Desconectado</span></span>
+      <span class="clock" id="clock">--:--:--</span>
+      <span class="tag">B · v2.0</span>
+    </div>
+  </header>
+
+  <aside>
+    <nav>
+      <button class="active" data-tab="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v9H4z"/></svg>Inicio</button>
+      <button data-tab="datos"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M10 10v9"/></svg>Registros</button>
+      <button data-tab="config"><svg viewBox="0 0 24 24"><path d="M12 9a3 3 0 100 6 3 3 0 000-6zM12 3v3M12 18v3M3 12h3M18 12h3"/></svg>Config</button>
+    </nav>
+    <div class="rail-foot"><b>RECEPTOR LOCAL</b><br>USB · 115200 baud<br>CSF 0.1.2</div>
+  </aside>
+
+  <main>
+    <!-- ============ INICIO ============ -->
+    <section id="home">
+      <div class="toolbar">
+        <button class="btn primary" id="connect"><span class="k">01</span>Conectar USB</button>
+        <button class="btn ghost" id="start"><span class="k">02</span>Simular</button>
+        <button class="btn" id="stop"><span class="k">03</span>Detener</button>
+        <button class="btn" id="save"><span class="k">04</span>Exportar CSV</button>
+        <button class="btn" id="pdf"><span class="k">05</span>Imprimir PDF</button>
+        <button class="btn danger" id="clear"><span class="k">06</span>Borrar BD</button>
+      </div>
+
+      <div class="banner" id="info">Enlace USB con Heltec B sin establecer. Cierra el Monitor Serie antes de conectar.</div>
+
+      <div class="card">
+        <h2>Control de servo <em id="simServoStatus">180° · Cerrado</em></h2>
+        <div class="card-body control">
+          <div class="state">Ángulo actual <i id="angActual">180°</i> · orden por LoRa</div>
+          <div class="seg">
+            <button id="servoClose">Cerrar 180°</button>
+            <button id="servoOpen">Abrir 60°</button>
+          </div>
+          <div class="hint">El actuador de A arranca en 180°. La orden se escribe al puerto USB, B la reenvía por LoRa y A confirma en la telemetría.</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h2>Configuración de vuelo <em id="cfgEstado">sin configurar</em></h2>
+        <div class="settings">
+          <label>Altura objetivo sobre el piso (m)<input id="altObjetivo" type="number" step="0.1" min="0.5" placeholder="Ej. 297.0"></label>
+          <label>Margen de armado (m)<input id="margenArmado" type="number" step="0.5" min="0.5" placeholder="Ej. 25.0"></label>
+          <label>Altura de armado calculada<input id="cfgArmCalculado" type="text" value="—" readonly></label>
+          <label style="justify-content:flex-end"><span>&nbsp;</span><button class="btn primary" id="enviarCfg">Enviar a A</button></label>
+          <div class="note" id="cfgBaseInfo">Base: — m · Objetivo absoluto: — m · Armado absoluto: — m</div>
+          <div class="note">La base se calibra sola al encender A con el CanSat quieto. El objetivo es la altura <strong>sobre esa base</strong>. Para armar, A debe superar el objetivo + margen. Si no lo alcanza, no dispara. Al bajar hasta el objetivo, gira a 60°.</div>
+          <div class="note" id="cfgModoText" style="border-left-color:var(--info)">Sin configurar: el servo permanece en 180° y no hay disparo automático.</div>
+          <div class="note">La configuración se guarda en la flash de A y se recupera al encender. B solo la reenvía por LoRa.</div>
+        </div>
+      </div>
+
+      <div class="grid-main" style="margin-top:14px">
+        <div class="stack">
+          <section class="card">
+            <h2>Telemetría en vivo <em id="liveTag">esperando DATA</em></h2>
+            <div class="metrics">
+              <div class="metric accent"><label>Altitud</label><span class="value" id="alt">—</span><span class="unit">m</span><small>barométrica</small></div>
+              <div class="metric"><label>Presión</label><span class="value" id="pressure">—</span><span class="unit">hPa</span><small>BMP280</small></div>
+              <div class="metric"><label>Temperatura</label><span class="value" id="temp">—</span><span class="unit">°C</span><small>BMP280</small></div>
+              <div class="metric"><label>Pitch</label><span class="value" id="heading">—</span><span class="unit">°</span><small>MPU6050</small></div>
+              <div class="metric"><label>Roll</label><span class="value" id="accel">—</span><span class="unit">°</span><small>MPU6050</small></div>
+              <div class="metric"><label>Servo</label><span class="value" id="speed">—</span><span class="unit">°</span><small>reportado por A</small></div>
+              <div class="metric"><label>Distancia estimada</label><span class="value" id="distVal">—</span><span class="unit" id="distUnit">m</span><small>por RSSI</small></div>
+              <div class="metric"><label>SNR</label><span class="value" id="snrVal">—</span><span class="unit">dB</span><small>enlace LoRa</small></div>
+              <div class="metric" id="deltaCard"><label>Δ altura</label><span class="value" id="deltaAltVal">—</span><span class="unit">m</span><small id="deltaBase">base — m · sin cfg</small></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>Series temporales <em>últimas 55 muestras</em></h2>
+            <div class="charts" id="charts"></div>
+          </section>
+        </div>
+
+        <div class="stack">
+          <section class="card">
+            <h2>Estado de enlace</h2>
+            <div class="card-body">
+              <div class="status-line"><span>CanSat A</span><b id="sSat" class="bad">Sin señal</b></div>
+              <div class="status-line"><span>Recepción</span><b id="sData" class="bad">Inactiva</b></div>
+              <div class="status-line"><span>Enlace</span><b id="comm">Sin datos</b></div>
+              <div class="kv">
+                <span>RSSI</span><strong id="distance">—</strong>
+                <span>Distancia A-B</span><strong id="distLink">—</strong>
+                <span>Disparo por altura</span><strong id="umbralServo">sin cfg</strong>
+                <span>Estado de vuelo</span><strong id="evtEstado">sin cfg</strong>
+                <span>Paquetes</span><strong id="packetCount">0</strong>
+                <span>Base de datos</span><strong id="dbCount">0 registros</strong>
+                <span>Último paquete</span><strong id="lastTime">—</strong>
+                <span>Tamaño trama</span><strong id="lastSize">—</strong>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>Última trama</h2>
+            <div class="card-body"><pre class="frame" id="frame">Sin recepciones.</pre></div>
+          </section>
+
+          <section class="card">
+            <h2>Últimos registros <em>persistidos</em></h2>
+            <table class="mini-table"><tbody id="rows"><tr><td colspan="2" class="empty">Sin registros</td></tr></tbody></table>
+          </section>
+
+          <section class="card">
+            <h2>Eventos de vuelo <em id="evtCount">0</em></h2>
+            <div class="event-log" id="eventLog"><div class="empty">Sin eventos</div></div>
+          </section>
+        </div>
+      </div>
+      <div class="footer-msg">Los datos reales se escriben en la base de datos local del navegador. La simulación no se persiste.</div>
+    </section>
+
+    <!-- ============ REGISTROS ============ -->
+    <section id="datos" class="section" hidden>
+      <div class="card">
+        <h2>Base de datos local <em id="dbCountTab">0 registros</em></h2>
+        <div class="table-tools">
+          <div class="field"><label>Buscar</label><input id="search" type="search" placeholder="hora, paquete, valor..."></div>
+          <div class="field"><label>Filas por página</label><select id="pageSize"><option>25</option><option selected>50</option><option>100</option><option>200</option></select></div>
+          <div class="spacer"></div>
+          <button class="btn" id="exportarTodo">Exportar CSV</button>
+          <button class="btn" id="pdfTabla">Imprimir PDF</button>
+          <button class="btn danger" id="borrarTodo">Borrar todo</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr>
+              <th data-key="id">ID</th><th data-key="time">Hora</th><th data-key="packet">Paquete</th>
+              <th data-key="alt">Altitud</th><th data-key="temp">Temp</th><th data-key="pressure">Presión</th>
+              <th data-key="speed">Servo</th><th data-key="heading">Pitch</th><th data-key="roll">Roll</th>
+              <th data-key="distance">RSSI</th><th data-key="snr">SNR</th><th data-key="dist">Distancia</th><th data-key="source">Origen</th>
+            </tr></thead>
+            <tbody id="tblBody"><tr><td colspan="13" class="empty">Sin registros guardados</td></tr></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <span id="pageInfo">0-0 de 0</span>
+          <div class="pages"><button id="prevPage">Anterior</button><button id="nextPage">Siguiente</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CONFIG ============ -->
+    <section id="config" class="section" hidden>
+      <div class="card">
+        <h2>Configuración del receptor</h2>
+        <div class="settings">
+          <label>Baud USB<select id="baud"><option>9600</option><option selected>115200</option><option>57600</option><option>38400</option></select></label>
+          <label>Intervalo de simulación (ms)<input id="interval" type="number" value="1000" min="200" max="10000" step="100"></label>
+          <label>Altitud base simulada (m)<input id="baseAlt" type="number" value="245" min="0" max="10000"></label>
+          <label>Frecuencia LoRa (MHz)<input id="loraFreq" type="number" value="868" min="400" max="1000" step="1"></label>
+          <label>Potencia TX de A (dBm)<input id="txPower" type="number" value="14" min="0" max="30" step="1"></label>
+          <label>Ganancia antena A (dBi)<input id="gainA" type="number" value="0" min="-10" max="20" step="1"></label>
+          <label>Ganancia antena B (dBi)<input id="gainB" type="number" value="0" min="-10" max="20" step="1"></label>
+          <label>Pérdidas de cable (dB)<input id="losses" type="number" value="0" min="0" max="20" step="0.5"></label>
+          <label>Exponente de propagación n<input id="pathExp" type="number" value="2.8" min="1.5" max="5" step="0.1"></label>
+          <div class="note">La distancia A-B se estima con el modelo log-distance a partir del RSSI de cada paquete; no es una medición GPS. Trama del receptor: <code>DATA,53,20.9,975.6,318.0,70,18.3,4.1,-53,9.5</code>. Para comandar el servo la página escribe <code>SERVO:60</code> o <code>SERVO:180</code> por USB; Heltec B lo reenvía por LoRa.</div>
+          <div class="wide"><button class="btn" id="back">Volver al panel</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const charts=[
+  ['Altitud (m)','alt','#4da3ff'],
+  ['Temperatura (°C)','temp','#eda45f'],
+  ['Presión (hPa)','pressure','#39d3ac'],
+  ['Pitch (°)','heading','#9b8cff'],
+  ['Roll (°)','roll','#e2b455'],
+  ['RSSI (dBm)','distance','#4fc9c9'],
+  ['Distancia (m)','dist','#7ad1ff'],
+  ['SNR (dB)','snr','#a9b8cc']
+];
+const history=[], MAX=200000, seriesMax=55;
+let simAngle=180;
+let mode='none', timer=null, port=null, reader=null, readTask=null, streamStop=false;
+let serialQueue='', simulationN=0, lastPacketMs=0;
+let db=null, dbReady=false, colaDB=[];
+let altBaseReal=null;
+let ultimaAltRecibida=null;
+let cfgObjetivo=null, cfgMargen=null;
+const eventos=[], colaEventos=[], MAX_EVENTOS=500;
+let estadoVueloPage='SIN_CFG';
+let tablaPagina=1, tablaTam=50, tablaFiltro='', tablaOrden={key:'id',dir:'desc'};
+let ultimoRender=0;
+
+$('charts').innerHTML=charts.map(([label,id,color])=>
+  '<div class="chart-card"><div class="chart-name"><span style="color:'+color+'">■</span>'+label+'</div><canvas id="c_'+id+'"></canvas></div>'
+).join('');
+
+/* ---------------- utilidades ---------------- */
+function fmt(x,n=1){return Number.isFinite(x)?x.toFixed(n):'—'}
+function fmtDist(v){if(!Number.isFinite(v))return '—';return v>=1000?(v/1000).toFixed(2):v.toFixed(1)}
+function distUnit(v){return Number.isFinite(v)&&v>=1000?'km':'m'}
+function calcularDistancia(rssi){
+  if(!Number.isFinite(rssi))return NaN;
+  const f=Number($('loraFreq').value)||868;
+  const tx=Number($('txPower').value)||14;
+  const ga=Number($('gainA').value)||0;
+  const gb=Number($('gainB').value)||0;
+  const loss=Number($('losses').value)||0;
+  const n=Number($('pathExp').value)||2.8;
+  const pl1=20*Math.log10(f)-27.55;
+  const d=Math.pow(10,(tx+ga+gb-loss-rssi-pl1)/(10*n));
+  return Number.isFinite(d)?Math.min(Math.max(d,0.1),100000):NaN;
+}
+function actualizarDistUI(item){
+  const d=item?item.dist:NaN;
+  $('distVal').textContent=fmtDist(d);
+  $('distUnit').textContent=distUnit(d);
+  $('distLink').textContent=Number.isFinite(d)?fmtDist(d)+' '+distUnit(d):'—';
+  $('snrVal').textContent=item?fmt(item.snr,1):'—';
+}
+function recalcularDistancias(){
+  history.forEach(r=>r.dist=calcularDistancia(r.distance));
+  actualizarDistUI(history.at(-1));
+  renderTabla();renderCharts();renderUltimos();
+}
+function textoObjetivo(){
+  if(cfgObjetivo===null)return 'sin cfg';
+  return 'objetivo '+fmt(cfgObjetivo,1)+' m · margen '+fmt(cfgMargen,1)+' m';
+}
+function valoresCfgVista(){
+  const o=Number($('altObjetivo').value), m=Number($('margenArmado').value);
+  return {
+    objetivo:Number.isFinite(o)&&o>0?o:cfgObjetivo,
+    margen:Number.isFinite(m)&&m>0?m:cfgMargen
+  };
+}
+function actualizarCfgBaseInfo(){
+  const base=altBaseReal;
+  const {objetivo,margen}=valoresCfgVista();
+  const objAbs=(base!==null&&objetivo!==null)?base+objetivo:NaN;
+  const armAbs=(Number.isFinite(objAbs)&&margen!==null)?objAbs+margen:NaN;
+  $('cfgBaseInfo').textContent='Base: '+fmt(base,1)+' m · Objetivo absoluto: '+fmt(objAbs,1)+' m · Armado absoluto: '+fmt(armAbs,1)+' m';
+  $('cfgArmCalculado').value=objetivo!==null&&margen!==null?fmt(objetivo+margen,1)+' m sobre base':'—';
+}
+function guardarBase(v){
+  if(!Number.isFinite(v))return;
+  try{localStorage.setItem('cansatBase',String(v))}catch{}
+}
+function actualizarAltUI(item){
+  if(!item){$('deltaAltVal').textContent='—';$('deltaBase').textContent='base '+fmt(altBaseReal)+' m · '+textoObjetivo();$('deltaCard').classList.remove('alert');actualizarCfgBaseInfo();return}
+  if(altBaseReal===null&&Number.isFinite(item.alt)){altBaseReal=item.alt;guardarBase(altBaseReal)}
+  const d=(altBaseReal!==null&&Number.isFinite(item.alt))?item.alt-altBaseReal:NaN;
+  $('deltaAltVal').textContent=fmt(d,2);
+  $('deltaBase').textContent='base '+fmt(altBaseReal)+' m · '+textoObjetivo();
+  $('deltaCard').classList.toggle('alert',['ARMADO','DESCENSO','DESPLEGADO'].includes(estadoVueloPage));
+  actualizarCfgBaseInfo();
+}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function numberOrNaN(s){
+  if(s===undefined||s===null||String(s).trim()===''||String(s).toLowerCase()==='nan')return NaN;
+  const n=Number(s);return Number.isFinite(n)?n:NaN;
+}
+function setConn(on,label){
+  $('connDot').className='dot'+(on?' live':'');
+  $('connLabel').textContent=label;
+}
+function statuses(){
+  const usb=mode==='serial', sim=mode==='sim';
+  const live=usb&&lastPacketMs>0&&(Date.now()-lastPacketMs<6000);
+  $('sSat').textContent=live?'Conectado':usb?'Sin datos':sim?'Simulado':'Sin señal';
+  $('sSat').className=live||sim?'good':'bad';
+  $('sData').textContent=live?'Recibiendo':usb?'Esperando DATA':sim?'Simulación':'Inactiva';
+  $('sData').className=live||sim?'good':'bad';
+  $('comm').textContent=live?'LoRa OK / USB':usb?'USB abierto':sim?'Datos simulados':'Sin datos';
+  $('comm').className=live||sim?'good':'bad';
+  setConn(live||sim,live?'CanSat conectado':usb?'USB conectado':sim?'Simulador':'Desconectado');
+  $('connect').textContent=usb?'Desconectar USB':'Conectar USB';
+  $('start').textContent=sim?'Simulando…':'Simular';
+  $('liveTag').textContent=live?'DATA activo':usb?'esperando DATA':sim?'SIM':'esperando DATA';
+}
+
+/* ---------------- base de datos ---------------- */
+function abrirDB(){
+  return new Promise((resolve,reject)=>{
+    if(!('indexedDB' in window)){reject(new Error('IndexedDB no disponible'));return}
+    const req=indexedDB.open('estacion_cansat',2);
+    req.onupgradeneeded=()=>{
+      const d=req.result;
+      if(!d.objectStoreNames.contains('telemetria')){
+        const s=d.createObjectStore('telemetria',{keyPath:'id',autoIncrement:true});
+        s.createIndex('iso','iso');
+        s.createIndex('packet','packet');
+      }
+      if(!d.objectStoreNames.contains('eventos')){
+        d.createObjectStore('eventos',{keyPath:'id',autoIncrement:true});
+      }
+    };
+    req.onsuccess=()=>{db=req.result;resolve()};
+    req.onerror=()=>reject(req.error);
+  });
+}
+function txDB(mode,fn){
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('telemetria',mode);
+    const store=tx.objectStore('telemetria');
+    const req=fn(store);
+    tx.oncomplete=()=>resolve(req?req.result:undefined);
+    tx.onerror=()=>reject(tx.error);
+  });
+}
+function txEventos(mode,fn){
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('eventos',mode);
+    const store=tx.objectStore('eventos');
+    const req=fn(store);
+    tx.oncomplete=()=>resolve(req?req.result:undefined);
+    tx.onerror=()=>reject(tx.error);
+  });
+}
+async function guardarDB(item){
+  if(!dbReady){colaDB.push(item);return}
+  await txDB('readwrite',s=>s.add(item));
+}
+async function guardarEventoDB(item){
+  if(!dbReady){colaEventos.push(item);return}
+  await txEventos('readwrite',s=>s.add(item));
+}
+async function cargarDB(){
+  const datos=await txDB('readonly',s=>s.getAll());
+  return datos.map((d,i)=>({...d,num:i+1,dist:calcularDistancia(d.distance)}));
+}
+async function cargarEventosDB(){
+  return await txEventos('readonly',s=>s.getAll());
+}
+async function borrarDB(){
+  await txDB('readwrite',s=>s.clear());
+  await txEventos('readwrite',s=>s.clear());
+  history.length=0;
+  eventos.length=0;
+  estadoVueloPage=cfgObjetivo===null?'SIN_CFG':'LISTO';
+  const textos={SIN_CFG:'sin cfg',LISTO:'listo'};
+  $('evtEstado').textContent=textos[estadoVueloPage];
+  $('evtEstado').className='';
+  $('umbralServo').textContent=cfgObjetivo===null?'sin cfg':'activa · '+fmt(cfgObjetivo,1)+' m';
+  actualizarDistUI(null);
+  actualizarAltUI(null);
+  renderTabla();renderCharts();renderUltimos();renderEventos();
+  $('frame').textContent='Sin recepciones.';
+  $('packetCount').textContent='0';
+  $('info').innerHTML='Base de datos borrada. La configuración de vuelo se mantiene.';
+}
+async function iniciarDB(){
+  try{
+    await abrirDB();
+    const datos=await cargarDB();
+    datos.forEach(d=>history.push(d));
+    const evs=await cargarEventosDB();
+    evs.forEach(e=>eventos.push(e));
+    dbReady=true;
+    while(colaDB.length)await guardarDB(colaDB.shift());
+    while(colaEventos.length)await guardarEventoDB(colaEventos.shift());
+    if(altBaseReal===null){
+      try{
+        const raw=localStorage.getItem('cansatBase');
+        const g=raw===null?NaN:Number(raw);
+        if(Number.isFinite(g))altBaseReal=g;
+      }catch{}
+    }
+    if(altBaseReal===null&&history.length)altBaseReal=history[0].alt;
+    actualizarDistUI(history.at(-1));
+    actualizarAltUI(history.at(-1));
+    renderTabla();renderUltimos();renderCharts();renderEventos();restaurarEstadoUI();
+  }catch(e){
+    dbReady=false;
+    $('dbCount').textContent='BD no disponible';
+    $('info').innerHTML='Base de datos no disponible: '+esc(e.message);
+  }
+}
+
+/* ---------------- recepción ---------------- */
+function parse(line){
+  const raw=String(line).trim();let a;
+  if(raw.startsWith('DATA,')){
+    a=raw.slice(5).split(',');
+    if(a.length!==9)throw Error('DATA requiere 9 campos');
+  }else if(raw.startsWith('RX:')){
+    a=raw.slice(3).trim().split(',');
+    if(a.length!==7)throw Error('RX requiere 7 campos');
+  }else return null;
+  const n=a.map(numberOrNaN);
+  if(!Number.isSafeInteger(n[0])||n[0]<0||!Number.isFinite(n[1])||!Number.isFinite(n[2])||!Number.isFinite(n[3]))throw Error('Telemetría incompleta');
+  return {packet:n[0],temp:n[1],pressure:n[2],alt:n[3],speed:n[4],heading:n[5],roll:n[6],distance:n.length===9?n[7]:NaN,snr:n.length===9?n[8]:NaN,source:'USB',raw};
+}
+function record(d){
+  const now=new Date(),h=now.toLocaleTimeString('es-MX',{hour12:false});
+  const item={...d,time:h,num:history.length?history.at(-1).num+1:1,iso:now.toISOString(),dist:calcularDistancia(d.distance)};
+  history.push(item);if(history.length>MAX)history.shift();
+  if(d.source==='USB'){
+    lastPacketMs=Date.now();statuses();
+    guardarDB(item);
+    $('info').innerHTML='Telemetría real recibida · paquete <strong>'+esc(item.packet)+'</strong> · escrito en base de datos.';
+  }
+  $('alt').textContent=fmt(item.alt);
+  $('pressure').textContent=fmt(item.pressure);
+  $('temp').textContent=fmt(item.temp);
+  $('heading').textContent=fmt(item.heading);
+  $('accel').textContent=fmt(item.roll);
+  $('speed').textContent=fmt(item.speed,0);
+  $('distance').textContent=fmt(item.distance,0);
+  actualizarDistUI(item);
+  actualizarAltUI(item);
+  if(Number.isFinite(item.alt))ultimaAltRecibida=item.alt;
+  $('angActual').textContent=(Number.isFinite(item.speed)?fmt(item.speed,0):'—')+'°';
+  if(Number.isFinite(item.speed))$('simServoStatus').textContent=fmt(item.speed,0)+'° · '+(Math.round(item.speed)===180?'Cerrado':'Abierto');
+  $('lastTime').textContent=h;
+  $('lastSize').textContent=new TextEncoder().encode(item.raw||JSON.stringify(item)).length+' bytes';
+  $('packetCount').textContent=item.packet??item.num;
+  $('frame').textContent=item.raw||JSON.stringify(item,null,2);
+  renderUltimos();renderTabla();
+  const ahora=Date.now();
+  if(ahora-ultimoRender>=150){
+    ultimoRender=ahora;
+    requestAnimationFrame(renderCharts);
+  }
+}
+function makeSim(){
+  simulationN++;const t=simulationN/5,base=Number($('baseAlt').value)||245;
+  return {packet:simulationN,alt:base+25*Math.sin(t/7),pressure:980+3*Math.sin(t/8),temp:22+1.5*Math.sin(t/6),heading:12*Math.sin(t/4),roll:8*Math.cos(t/5),speed:simAngle,distance:-55+5*Math.sin(t/4),snr:9+Math.sin(t/3),source:'SIM'};
+}
+
+/* ---------------- gráficas ---------------- */
+function renderCharts(){
+  for(const [name,key,color] of charts){
+    const c=$('c_'+key),rect=c.getBoundingClientRect();if(rect.width<1||rect.height<1)continue;
+    const ratio=Math.max(1,window.devicePixelRatio||1);
+    c.width=Math.floor(rect.width*ratio);c.height=Math.floor(rect.height*ratio);
+    const ctx=c.getContext('2d');ctx.scale(ratio,ratio);
+    const w=rect.width,h=rect.height,p={l:42,r:6,t:8,b:18};
+    const values=history.slice(-seriesMax).map(o=>o[key]);
+    const valid=values.filter(Number.isFinite);
+    let min=valid.length?Math.min(...valid):0,max=valid.length?Math.max(...valid):10;
+    const ext=Math.max((max-min)*.25,Math.abs(max)*.015,.3);min-=ext;max+=ext;
+    ctx.strokeStyle='#1e2f47';ctx.lineWidth=.7;ctx.fillStyle='#6b7f9b';ctx.font='9px ui-monospace,Consolas';
+    for(let i=0;i<3;i++){
+      const y=p.t+(h-p.t-p.b)*i/2;ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(w-p.r,y);ctx.stroke();
+      ctx.fillText(fmt(max-(max-min)*i/2,max>1000?0:1),2,y+3);
+    }
+    if(valid.length){
+      const dx=(w-p.l-p.r)/Math.max(1,values.length-1);ctx.beginPath();let started=false;
+      values.forEach((v,i)=>{
+        if(!Number.isFinite(v)){started=false;return}
+        const x=p.l+i*dx,y=p.t+(max-v)/(max-min)*(h-p.t-p.b);
+        if(!started){ctx.moveTo(x,y);started=true}else ctx.lineTo(x,y);
+      });
+      ctx.strokeStyle=color;ctx.lineWidth=1.6;ctx.stroke();
+    }
+  }
+}
+
+/* ---------------- tablas ---------------- */
+function renderUltimos(){
+  const ult=history.slice(-6).reverse();
+  $('rows').innerHTML=ult.length?ult.map(r=>
+    '<tr><td>'+esc(r.time)+' · '+esc(fmtDist(r.dist))+' '+distUnit(r.dist)+'</td><td>'+esc(fmt(r.alt))+' m</td></tr>'
+  ).join(''):'<tr><td colspan="2" class="empty">Sin registros</td></tr>';
+}
+const EVENTOS_TXT={CFG:'CONFIG',BASE:'BASE',ASC:'DESPEGUE',ARM:'ARMADO',DESC:'DESCENSO',DEPLOY:'DESPLIEGUE',RESET:'REINICIO',MANUAL:'MANUAL'};
+function detalleEvento(tipo,a,b){
+  if(tipo==='CFG')return 'objetivo '+fmt(a,1)+' m · margen '+fmt(b,1)+' m';
+  if(tipo==='BASE')return 'base calibrada en '+fmt(a,2)+' m';
+  if(tipo==='ASC')return 'despegue a '+fmt(a,2)+' m';
+  if(tipo==='ARM')return 'armado en '+fmt(a,2)+' m · meta '+fmt(b,1)+' m';
+  if(tipo==='DESC')return 'bajando · máximo '+fmt(b,1)+' m';
+  if(tipo==='DEPLOY')return 'servo '+fmt(b,0)+'° a '+fmt(a,2)+' m';
+  if(tipo==='RESET')return 'servo 180° · listo en tierra';
+  if(tipo==='MANUAL')return 'servo '+fmt(b,0)+'° manual';
+  return 'altura '+fmt(a,2)+' m';
+}
+function agregarEvento(tipo,alt,extra,detalle){
+  const now=new Date();
+  const ev={
+    time:now.toLocaleTimeString('es-MX',{hour12:false}),
+    iso:now.toISOString(),
+    tipo,
+    alt:Number.isFinite(alt)?alt:null,
+    extra:Number.isFinite(extra)?extra:null,
+    detalle:detalle||detalleEvento(tipo,alt,extra)
+  };
+  eventos.push(ev);
+  if(eventos.length>MAX_EVENTOS)eventos.shift();
+  renderEventos();
+  guardarEventoDB(ev).catch(()=>{});
+}
+function renderEventos(){
+  const arr=eventos.slice(-40).reverse();
+  $('evtCount').textContent=eventos.length+' eventos';
+  $('eventLog').innerHTML=arr.length?arr.map(e=>{
+    const cls=e.tipo==='DEPLOY'?'deploy':(e.tipo==='RESET'||e.tipo==='MANUAL')?'warn':'';
+    return '<div class="event-row '+cls+'"><span class="hora">'+esc(e.time)+'</span><span class="tipo">'+esc(EVENTOS_TXT[e.tipo]||e.tipo)+'</span><span class="detalle">'+esc(e.detalle)+'</span></div>';
+  }).join(''):'<div class="empty">Sin eventos</div>';
+}
+function restaurarEstadoUI(){
+  const mapa={CFG:'LISTO',ASC:'ASCENSO',ARM:'ARMADO',DESC:'DESCENSO',DEPLOY:'DESPLEGADO',RESET:cfgObjetivo!==null?'LISTO':'SIN_CFG'};
+  const last=eventos.at(-1);
+  if(last&&mapa[last.tipo])estadoVueloPage=mapa[last.tipo];
+  else estadoVueloPage=cfgObjetivo!==null?'LISTO':'SIN_CFG';
+  if(cfgObjetivo!==null){
+    $('cfgEstado').textContent='CFG '+fmt(cfgObjetivo,1)+' / '+fmt(cfgMargen,1)+' m';
+  }
+  const umbrales={
+    SIN_CFG:'sin cfg',
+    LISTO:'activa · '+fmt(cfgObjetivo,1)+' m',
+    ASCENSO:'activa · '+fmt(cfgObjetivo,1)+' m',
+    ARMADO:'armado · '+fmt(cfgObjetivo+cfgMargen,1)+' m',
+    DESCENSO:'armado · '+fmt(cfgObjetivo+cfgMargen,1)+' m',
+    DESPLEGADO:'disparo · '+fmt(cfgObjetivo,1)+' m'
+  };
+  $('umbralServo').textContent=umbrales[estadoVueloPage]||'sin cfg';
+  const textos={SIN_CFG:'sin cfg',LISTO:'listo',ASCENSO:'ascenso',ARMADO:'armado',DESCENSO:'descenso',DESPLEGADO:'desplegado'};
+  $('evtEstado').textContent=textos[estadoVueloPage]||'sin cfg';
+  $('evtEstado').className=['ARMADO','DESPLEGADO','LISTO'].includes(estadoVueloPage)?'good':['ASCENSO','DESCENSO'].includes(estadoVueloPage)?'warn':'';
+  actualizarCfgBaseInfo();
+}
+function datosFiltrados(){
+  let arr=history.slice();
+  const f=tablaFiltro.trim().toLowerCase();
+  if(f)arr=arr.filter(r=>Object.values(r).some(v=>String(v).toLowerCase().includes(f)));
+  const {key,dir}=tablaOrden;
+  arr.sort((a,b)=>{
+    const av=a[key],bv=b[key];
+    let cmp=(typeof av==='number'&&typeof bv==='number')?av-bv:String(av??'').localeCompare(String(bv??''));
+    return dir==='asc'?cmp:-cmp;
+  });
+  return arr;
+}
+function renderTabla(){
+  const arr=datosFiltrados();
+  const total=Math.max(1,Math.ceil(arr.length/tablaTam));
+  if(tablaPagina>total)tablaPagina=total;
+  const ini=(tablaPagina-1)*tablaTam,fin=ini+tablaTam;
+  const cols=['id','time','packet','alt','temp','pressure','speed','heading','roll','distance','snr','dist','source'];
+  $('tblBody').innerHTML=arr.slice(ini,fin).map(r=>
+    '<tr>'+cols.map(k=>{
+      let v;
+      if(k==='id')v=r.id??r.num;
+      else if(k==='time')v=r.time;
+      else if(k==='source')v=r.source;
+      else if(k==='dist')v=fmtDist(r.dist)+' '+distUnit(r.dist);
+      else v=fmt(r[k],k==='snr'?1:1);
+      return '<td'+(k==='source'?' class="txt"':'')+'>'+esc(v)+'</td>';
+    }).join('')+'</tr>'
+  ).join('')||'<tr><td colspan="13" class="empty">Sin registros guardados</td></tr>';
+  $('pageInfo').textContent=(arr.length?ini+1:0)+'-'+Math.min(fin,arr.length)+' de '+arr.length;
+  $('prevPage').disabled=tablaPagina<=1;
+  $('nextPage').disabled=tablaPagina>=total;
+  $('dbCount').textContent=history.length+' registros';
+  $('dbCountTab').textContent=history.length+' registros';
+  document.querySelectorAll('table.data th').forEach(th=>th.classList.toggle('sorted',th.dataset.key===tablaOrden.key));
+}
+
+/* ---------------- CSV / PDF ---------------- */
+const CSV_FIELDS=['num','packet','iso','time','source','alt','pressure','temp','heading','roll','speed','distance','snr','dist'];
+function descargarCSV(){
+  if(!history.length&&!eventos.length){$('info').textContent='No hay datos para exportar.';return}
+  const lineas=[CSV_FIELDS.join(','),...history.map(o=>CSV_FIELDS.map(k=>{
+    const v=o[k];return (Number.isFinite(v)||typeof v==='string')?String(v??'').replaceAll(',',' '):'';
+  }).join(','))];
+  if(eventos.length){
+    lineas.push('','EVENTOS','hora,tipo,altura,detalle');
+    eventos.forEach(e=>lineas.push([e.time,e.tipo,Number.isFinite(e.alt)?e.alt:'',String(e.detalle).replaceAll(',',' ')].join(',')));
+  }
+  const csv=lineas.join('\r\n');
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='cansat_telemetria_'+new Date().toISOString().replace(/[:.]/g,'-')+'.csv';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function pdfSafe(v){
+  let out='',s=String(v??'');
+  for(let i=0;i<s.length;i++){
+    const c=s.charCodeAt(i),ch=s[i];
+    if(c>255){out+='?';continue}
+    if(ch==='\\'||ch==='('||ch===')')out+='\\'+ch;else out+=ch;
+  }
+  return out;
+}
+function descargarPDF(){
+  if(!history.length){$('info').textContent='No hay datos para el informe.';return}
+  const datos=history.slice().sort((a,b)=>(a.id??a.num)-(b.id??b.num));
+  const porPagina=38,paginas=Math.max(1,Math.ceil(datos.length/porPagina));
+  const objetos=[],defs=[];
+  let next=4;
+  for(let p=0;p<paginas;p++)defs.push({page:next++,content:next++,p});
+  objetos[1]='<< /Type /Catalog /Pages 2 0 R >>';
+  objetos[2]='<< /Type /Pages /Kids ['+defs.map(d=>d.page+' 0 R').join(' ')+'] /Count '+paginas+' >>';
+  objetos[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+  const cols=[['ID',30],['Hora',72],['Pqt',126],['Alt m',178],['Temp C',230],['Pres hPa',286],['Servo',350],['Pitch',402],['Roll',454],['RSSI',506],['SNR',558],['Dist',610],['Origen',672]];
+  const alt=datos.map(d=>d.alt).filter(Number.isFinite),temp=datos.map(d=>d.temp).filter(Number.isFinite),dist=datos.map(d=>d.dist).filter(Number.isFinite);
+  const resumen='Registros: '+datos.length+'  |  Altitud: '+fmt(alt.length?Math.min(...alt):NaN)+' / '+fmt(alt.length?Math.max(...alt):NaN)+' m  |  Temp media: '+fmt(temp.length?temp.reduce((a,b)=>a+b,0)/temp.length:NaN)+' C  |  Distancia: '+fmtDist(dist.length?Math.min(...dist):NaN)+' / '+fmtDist(dist.length?Math.max(...dist):NaN)+' '+distUnit(dist.length?Math.max(...dist):NaN);
+  const ultEv=eventos.at(-1);
+  const resumenEv=eventos.length
+    ? 'Eventos: '+eventos.length+'  |  Ultimo: '+(EVENTOS_TXT[ultEv.tipo]||ultEv.tipo)+' '+(ultEv.detalle||'')+'  |  Objetivo: '+fmt(cfgObjetivo,1)+' m  Margen: '+fmt(cfgMargen,1)+' m'
+    : 'Eventos: 0  |  Sin configuracion de vuelo registrada';
+  for(const def of defs){
+    let c='';
+    c+='BT /F1 15 Tf 1 0 0 1 30 560 Tm (ESTACION TERRENA - INFORME DE TELEMETRIA) Tj ET\n';
+    c+='BT /F1 8 Tf 1 0 0 1 30 544 Tm ('+pdfSafe('Generado: '+new Date().toLocaleString('es-MX',{hour12:false}))+') Tj ET\n';
+    if(def.p===0)c+='BT /F1 9 Tf 1 0 0 1 30 529 Tm ('+pdfSafe(resumen)+') Tj ET\n';
+    if(def.p===0)c+='BT /F1 8 Tf 1 0 0 1 30 516 Tm ('+pdfSafe(resumenEv)+') Tj ET\n';
+    let y=def.p===0?498:530;
+    c+='0.25 0.40 0.55 RG 0.7 w 30 '+(y+6)+' m 760 '+(y+6)+' l S\n';
+    cols.forEach(([label,x])=>{c+='BT /F1 8 Tf 1 0 0 1 '+x+' '+y+' Tm ('+pdfSafe(label)+') Tj ET\n'});
+    y-=14;
+    const slice=datos.slice(def.p*porPagina,(def.p+1)*porPagina);
+    slice.forEach(r=>{
+      const vals=[r.id??r.num,r.time,r.packet,fmt(r.alt),fmt(r.temp),fmt(r.pressure),fmt(r.speed,0),fmt(r.heading),fmt(r.roll),fmt(r.distance,0),fmt(r.snr,1),fmtDist(r.dist)+' '+distUnit(r.dist),r.source];
+      vals.forEach((v,i)=>{
+        let s=String(v??'');if(s.length>12)s=s.slice(0,12);
+        c+='BT /F1 8 Tf 1 0 0 1 '+cols[i][1]+' '+y+' Tm ('+pdfSafe(s)+') Tj ET\n';
+      });
+      y-=12;
+    });
+    c+='BT /F1 8 Tf 1 0 0 1 30 22 Tm ('+pdfSafe('Pagina '+(def.p+1)+' de '+paginas)+') Tj ET\n';
+    objetos[def.content]='<< /Length '+c.length+' >>\nstream\n'+c+'endstream';
+    objetos[def.page]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /Font << /F1 3 0 R >> >> /Contents '+def.content+' 0 R >>';
+  }
+  let pdf='%PDF-1.4\n';const offsets=[0];
+  for(let i=1;i<next;i++){offsets[i]=pdf.length;pdf+=i+' 0 obj\n'+objetos[i]+'\nendobj\n'}
+  const xref=pdf.length;
+  pdf+='xref\n0 '+next+'\n0000000000 65535 f \n';
+  for(let i=1;i<next;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
+  pdf+='trailer\n<< /Size '+next+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+  const bytes=new Uint8Array(pdf.length);
+  for(let i=0;i<pdf.length;i++)bytes[i]=pdf.charCodeAt(i)&255;
+  const blob=new Blob([bytes],{type:'application/pdf'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='cansat_informe_'+new Date().toISOString().replace(/[:.]/g,'-')+'.pdf';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+/* ---------------- servo ---------------- */
+async function writeSerial(texto){
+  if(!port||mode!=='serial')throw Error('Conecta la Heltec B por USB primero');
+  const writer=port.writable.getWriter();
+  try{await writer.write(new TextEncoder().encode(texto+'\n'))}
+  finally{writer.releaseLock()}
+}
+async function ordenarServo(angulo){
+  simAngle=angulo;
+  if(mode==='serial'){
+    try{
+      await writeSerial('SERVO:'+angulo);
+      $('info').innerHTML='Orden enviada: servo <strong>'+angulo+'°</strong>. Esperando confirmación de A.';
+    }catch(e){$('info').textContent='No se pudo enviar la orden: '+e.message}
+  }else if(mode==='sim'){
+    $('speed').textContent=String(angulo);$('info').textContent='Simulación: servo en '+angulo+'°.';
+  }else{
+    $('info').textContent='Conecta el USB o inicia la simulación para comandar el servo.';
+  }
+}
+
+function procesarLinea(line){
+  if(line.startsWith('EVT,')){
+    const e=line.split(',');
+    const tipo=(e[1]||'').trim();
+    const a=numberOrNaN(e[2]);
+    const b=numberOrNaN(e[3]);
+
+    if(tipo==='DEPLOY'){
+      estadoVueloPage='DESPLEGADO';
+      $('speed').textContent=fmt(b,0);
+      $('angActual').textContent=fmt(b,0)+'°';
+      $('simServoStatus').textContent=fmt(b,0)+'° · Abierto';
+      $('evtEstado').textContent='desplegado';
+      $('evtEstado').className='good';
+      $('umbralServo').textContent='disparo · '+fmt(a,1)+' m';
+      $('info').className='banner deploy';
+      $('info').innerHTML='<strong>DESPLIEGUE CONFIRMADO</strong> · servo '+fmt(b,0)+'° a '+fmt(a,1)+' m.';
+    }else if(tipo==='BASE'){
+      if(Number.isFinite(a)){altBaseReal=a;guardarBase(a)}
+      actualizarAltUI(history.at(-1)||null);
+      $('info').className='banner';
+      $('info').innerHTML='A calibró su base en <strong>'+fmt(a,2)+' m</strong>. Las alturas del panel son relativas a ese punto.';
+    }else if(tipo==='CFG'){
+      cfgObjetivo=a;cfgMargen=b;
+      $('altObjetivo').value=fmt(a,1);
+      $('margenArmado').value=fmt(b,1);
+      estadoVueloPage='LISTO';
+      $('cfgEstado').textContent='CFG '+fmt(a,1)+' / '+fmt(b,1)+' m';
+      $('umbralServo').textContent='activa · '+fmt(a,1)+' m';
+      $('evtEstado').textContent='listo';
+      $('evtEstado').className='good';
+      actualizarModoCfg();
+      try{localStorage.setItem('cansatCfg',JSON.stringify({objetivo:a,margen:b}))}catch{}
+      $('info').className='banner';
+      $('info').innerHTML='Configuración recuperada de la flash de A · objetivo '+fmt(a,1)+' m · margen '+fmt(b,1)+' m.';
+    }else if(tipo==='ASC'){
+      estadoVueloPage='ASCENSO';
+      $('evtEstado').textContent='ascenso';
+      $('evtEstado').className='warn';
+      $('info').className='banner';
+      $('info').innerHTML='Despegue detectado · subiendo. El objetivo todavía <strong>no dispara</strong>.';
+    }else if(tipo==='ARM'){
+      estadoVueloPage='ARMADO';
+      $('evtEstado').textContent='armado';
+      $('evtEstado').className='good';
+      $('umbralServo').textContent='armado · '+fmt(b,1)+' m';
+      $('info').className='banner';
+      $('info').innerHTML='<strong>ARMADO</strong> · esperando descenso hasta '+fmt(cfgObjetivo,1)+' m.';
+    }else if(tipo==='DESC'){
+      estadoVueloPage='DESCENSO';
+      $('evtEstado').textContent='descenso';
+      $('evtEstado').className='warn';
+      $('info').className='banner';
+      $('info').innerHTML='Descenso detectado · altura máxima '+fmt(b,1)+' m.';
+    }else if(tipo==='RESET'){
+      estadoVueloPage=cfgObjetivo===null?'SIN_CFG':'LISTO';
+      $('evtEstado').textContent=cfgObjetivo===null?'sin cfg':'listo';
+      $('evtEstado').className='';
+      $('umbralServo').textContent=cfgObjetivo===null?'sin cfg':'lista';
+    }else if(tipo==='MANUAL'){
+      $('speed').textContent=fmt(b,0);
+      $('angActual').textContent=fmt(b,0)+'°';
+      $('simServoStatus').textContent=fmt(b,0)+'° · '+(Number(b)===180?'Cerrado':'Abierto');
+    }
+    agregarEvento(tipo,a,b);
+  }else if(line.startsWith('CFGOK')){
+    const c=line.split(',').map(s=>s.replace(/^:/,''));
+    cfgObjetivo=c.length>2?numberOrNaN(c[1]):null;
+    cfgMargen=c.length>2?numberOrNaN(c[2]):null;
+    estadoVueloPage='LISTO';
+    $('cfgEstado').textContent=cfgObjetivo!==null?'CFG '+fmt(cfgObjetivo,1)+' / '+fmt(cfgMargen,1)+' m':'confirmada';
+    $('umbralServo').textContent=cfgObjetivo===null?'activa':'activa · '+fmt(cfgObjetivo,1)+' m';
+    $('evtEstado').textContent='listo';
+    $('evtEstado').className='good';
+    $('deltaBase').textContent='base '+fmt(altBaseReal)+' m · objetivo '+fmt(cfgObjetivo,1)+' m';
+    actualizarCfgBaseInfo();
+    agregarEvento('CFG',cfgObjetivo,cfgMargen);
+    try{localStorage.setItem('cansatCfg',JSON.stringify({objetivo:cfgObjetivo,margen:cfgMargen}))}catch{}
+    $('info').className='banner';
+    $('info').innerHTML='Configuración de vuelo confirmada y guardada en la flash de A.';
+  }else if(line){
+    try{const parsed=parse(line);if(parsed)record(parsed)}catch(e){$('info').textContent='Trama ignorada: '+e.message+' | '+line.slice(0,80)}
+  }
+}
+
+/* ---------------- USB ---------------- */
+function stopSim(){
+  const eraSim=mode==='sim';
+  if(timer)clearInterval(timer);timer=null;
+  if(mode==='sim')mode='none';
+  if(eraSim){
+    altBaseReal=null;
+    try{localStorage.removeItem('cansatBase')}catch{}
+    actualizarAltUI(null);
+  }
+  statuses();
+}
+async function disconnectSerial(){
+  streamStop=true;
+  if(reader){try{await reader.cancel()}catch{}}
+  if(readTask){try{await readTask}catch{}}
+  if(port){try{await port.close()}catch{}}
+  reader=null;readTask=null;port=null;serialQueue='';lastPacketMs=0;mode='none';
+  actualizarAltUI(null);
+  statuses();
+}
+$('connect').onclick=async()=>{
+  if(mode==='serial'){await disconnectSerial();return}
+  if(!('serial' in navigator)){alert('Web Serial requiere Chrome o Edge de escritorio en localhost o HTTPS.');return}
+  stopSim();
+  try{
+    port=await navigator.serial.requestPort();
+    await port.open({baudRate:Number($('baud').value)});
+    mode='serial';streamStop=false;serialQueue='';lastPacketMs=0;statuses();
+    $('info').innerHTML='Puerto USB abierto. Esperando tramas <strong>DATA</strong> de Heltec B.';
+    readTask=(async()=>{
+      const decoder=new TextDecoder();
+      try{
+        while(port?.readable&&!streamStop){
+          reader=port.readable.getReader();
+          try{
+            while(!streamStop){
+              const {value,done}=await reader.read();if(done)break;
+              serialQueue+=decoder.decode(value,{stream:true});
+              let index;
+              while((index=serialQueue.indexOf('\n'))>=0){
+                const line=serialQueue.slice(0,index).trim();serialQueue=serialQueue.slice(index+1);
+                procesarLinea(line);
+              }
+              if(serialQueue.length>12000)serialQueue='';
+            }
+          }finally{reader.releaseLock();reader=null}
+        }
+      }catch(e){if(!streamStop)$('info').textContent='Error de puerto: '+e.message}
+      finally{if(!streamStop){mode='none';lastPacketMs=0;statuses()}}
+    })();
+  }catch(e){
+    mode='none';if(port){try{await port.close()}catch{}}port=null;statuses();
+    alert('No se pudo abrir el puerto: '+e.message+'\nCierra el Monitor Serie y vuelve a intentar.');
+  }
+};
+$('start').onclick=()=>{
+  if(mode==='serial'){alert('Desconecta el receptor USB antes de simular.');return}
+  stopSim();
+  altBaseReal=null;
+  try{localStorage.removeItem('cansatBase')}catch{}
+  mode='sim';statuses();record(makeSim());
+  timer=setInterval(()=>record(makeSim()),Math.max(200,Math.min(10000,Number($('interval').value)||1000)));
+  $('info').textContent='Simulación activa. Los datos simulados no se guardan en la base de datos.';
+};
+$('stop').onclick=async()=>{stopSim();if(mode==='serial')await disconnectSerial();$('info').textContent='Recepción detenida.'};
+$('save').onclick=descargarCSV;
+$('pdf').onclick=descargarPDF;
+$('exportarTodo').onclick=descargarCSV;
+$('pdfTabla').onclick=descargarPDF;
+$('clear').onclick=async()=>{
+  if(!confirm('¿Borrar todos los registros guardados? Esta acción no se puede deshacer.'))return;
+  await borrarDB();
+};
+$('borrarTodo').onclick=async()=>{
+  if(!confirm('¿Borrar todos los registros guardados? Esta acción no se puede deshacer.'))return;
+  await borrarDB();
+};
+$('servoClose').onclick=()=>ordenarServo(180);
+$('servoOpen').onclick=()=>ordenarServo(60);
+
+function actualizarModoCfg(){
+  const ro=$('altObjetivo').value.trim(), rm=$('margenArmado').value.trim();
+  if(!ro||!rm){
+    $('cfgModoText').textContent='Sin configurar: el servo permanece en 180° y no hay disparo automático.';
+    $('cfgModoText').style.borderLeftColor='var(--info)';
+    actualizarCfgBaseInfo();
+    return;
+  }
+  const objetivo=Number(ro), margen=Number(rm);
+  if(!Number.isFinite(objetivo)||!Number.isFinite(margen)||objetivo<=0||margen<0.5){
+    $('cfgModoText').textContent='Revisa los valores: objetivo positivo y margen mínimo 0.5 m.';
+    $('cfgModoText').style.borderLeftColor='var(--warn)';
+    actualizarCfgBaseInfo();
+    return;
+  }
+  const armado=objetivo+margen;
+  $('cfgModoText').textContent='Al subir, el paso por '+objetivo.toFixed(1)+' m NO dispara. Se arma al superar '+armado.toFixed(1)+' m. Al bajar hasta '+objetivo.toFixed(1)+' m, servo 60°.';
+  $('cfgModoText').style.borderLeftColor='var(--warn)';
+  actualizarCfgBaseInfo();
+}
+$('altObjetivo').oninput=actualizarModoCfg;
+$('margenArmado').oninput=actualizarModoCfg;
+
+try{
+  const guardada=JSON.parse(localStorage.getItem('cansatCfg')||'null');
+  if(guardada&&Number.isFinite(guardada.objetivo)&&Number.isFinite(guardada.margen)){
+    cfgObjetivo=guardada.objetivo;
+    cfgMargen=guardada.margen;
+    $('altObjetivo').value=guardada.objetivo;
+    $('margenArmado').value=guardada.margen;
+    $('cfgEstado').textContent='CFG '+fmt(cfgObjetivo,1)+' / '+fmt(cfgMargen,1)+' m';
+    $('umbralServo').textContent='activa · '+fmt(cfgObjetivo,1)+' m';
+  }
+}catch{}
+actualizarModoCfg();
+
+$('enviarCfg').onclick=async()=>{
+  const ro=$('altObjetivo').value.trim(), rm=$('margenArmado').value.trim();
+  if(!ro||!rm){
+    $('info').textContent='Escribe la altura objetivo y el margen de armado antes de enviar.';
+    return;
+  }
+  const objetivo=Number(ro), margen=Number(rm);
+  if(!Number.isFinite(objetivo)||!Number.isFinite(margen)||objetivo<=0||margen<0.5){
+    $('info').textContent='Revisa los valores: objetivo positivo y margen mínimo 0.5 m.';
+    return;
+  }
+  if(mode!=='serial'||!port){
+    $('info').textContent='Conecta la Heltec B por USB antes de enviar la configuración.';
+    return;
+  }
+  try{
+    await writeSerial('CFG:'+objetivo.toFixed(2)+','+margen.toFixed(2));
+    $('cfgEstado').textContent='enviando…';
+    $('evtEstado').textContent='enviando…';
+    $('evtEstado').className='';
+    $('umbralServo').textContent='enviando…';
+    cfgObjetivo=null;cfgMargen=null;
+    $('info').className='banner';
+    $('info').innerHTML='Configuración enviada: objetivo <strong>'+objetivo.toFixed(1)+' m</strong> sobre base · margen <strong>'+margen.toFixed(1)+' m</strong>. Esperando ACK de A.';
+  }catch(e){
+    $('info').textContent='No se pudo enviar la configuración: '+e.message;
+  }
+};
+
+['loraFreq','txPower','gainA','gainB','losses','pathExp'].forEach(id=>{
+  $(id).onchange=()=>{
+    recalcularDistancias();
+    $('info').textContent='Parámetros de propagación actualizados. Distancias recalculadas.';
+  };
+});
+
+/* ---------------- navegación ---------------- */
+function tab(t){
+  ['home','datos','config'].forEach(id=>$(id).hidden=id!==t);
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  requestAnimationFrame(()=>{renderCharts();renderTabla()});
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+$('back').onclick=()=>tab('home');
+$('search').oninput=e=>{tablaFiltro=e.target.value;tablaPagina=1;renderTabla()};
+$('pageSize').onchange=e=>{tablaTam=Number(e.target.value);tablaPagina=1;renderTabla()};
+$('prevPage').onclick=()=>{if(tablaPagina>1){tablaPagina--;renderTabla()}};
+$('nextPage').onclick=()=>{tablaPagina++;renderTabla()};
+document.querySelectorAll('table.data th').forEach(th=>th.onclick=()=>{
+  const k=th.dataset.key;
+  tablaOrden=tablaOrden.key===k?{key:k,dir:tablaOrden.dir==='asc'?'desc':'asc'}:{key:k,dir:'desc'};
+  renderTabla();
+});
+setInterval(()=>{$('clock').textContent=new Date().toLocaleString('es-MX',{hour12:false});if(mode==='serial')statuses()},1000);
+window.addEventListener('resize',renderCharts);
+$('clock').textContent=new Date().toLocaleString('es-MX',{hour12:false});
+statuses();renderCharts();iniciarDB();
+</script>
+</body>
+</html>
